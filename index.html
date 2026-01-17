@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday Arham</title>
+
+<style>
+body{
+  margin:0;
+  background:black;
+  overflow:hidden;
+  font-family:Georgia, serif;
+}
+
+/* Countdown */
+#countdown{
+  position:absolute;
+  top:40%;
+  width:100%;
+  text-align:center;
+  font-size:100px;
+  color:white;
+  z-index:20;
+}
+
+/* Book */
+.book{
+  width:360px;
+  height:260px;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  perspective:1600px;
+  display:none;
+  z-index:20;
+  cursor:pointer;
+}
+
+/* Pages */
+.page{
+  width:100%;
+  height:100%;
+  position:absolute;
+  background:linear-gradient(to right,#fff,#f3f3f3);
+  border:4px solid #c0392b;
+  border-radius:10px;
+  box-shadow:0 15px 40px rgba(0,0,0,.6);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  font-size:24px;
+  padding:20px;
+  transform-origin:left;
+  backface-visibility:hidden;
+  transition:transform 1s ease;
+}
+
+/* Z order */
+#p0{z-index:4;}
+#p1{z-index:3;}
+#p2{z-index:2;}
+#p3{z-index:1;}
+
+.flip{
+  transform:rotateY(-180deg);
+}
+
+.heart{
+  font-size:90px;
+  color:red;
+}
+
+/* Footer */
+.footer{
+  position:fixed;
+  bottom:10px;
+  width:100%;
+  text-align:center;
+  color:white;
+  font-size:14px;
+  opacity:.7;
+  z-index:20;
+}
+
+/* Fireworks canvas */
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div id="countdown">3</div>
+
+<div class="book" id="book">
+  <div class="page" id="p0">👉 Tap on it</div>
+  <div class="page" id="p1">🎉 Happy Birthday<br>Arham 🎉</div>
+  <div class="page" id="p2">
+    🎂 Allah aapko<br>
+    hamesha khush rakhe,<br>
+    sehat aur kamyabi de 🌟
+  </div>
+  <div class="page" id="p3"><div class="heart">❤️</div></div>
+</div>
+
+<div class="footer">By Punjabi Hacks</div>
+
+<audio id="song" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3">
+</audio>
+
+<script>
+/* Countdown */
+let c=3;
+let cd=document.getElementById("countdown");
+let book=document.getElementById("book");
+let pages=[p0,p1,p2,p3];
+let step=0;
+let music=false;
+
+let t=setInterval(()=>{
+  c--;
+  cd.innerText=c;
+  if(c===0){
+    clearInterval(t);
+    cd.style.display="none";
+    book.style.display="block";
+    startFireworks();
+  }
+},1000);
+
+/* Book click */
+book.onclick=()=>{
+  if(!music){
+    song.play();
+    music=true;
+  }
+  if(step < pages.length){
+    pages[step].classList.add("flip");
+    step++;
+  }else{
+    book.style.transform="translate(-50%,-50%) scale(0)";
+  }
+};
+
+/* REAL FIREWORKS */
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+resize();
+window.onresize=resize;
+
+let particles=[];
+
+function resize(){
+  canvas.width=innerWidth;
+  canvas.height=innerHeight;
+}
+
+function blast(){
+  let x=Math.random()*canvas.width;
+  let y=Math.random()*canvas.height/2;
+  let col=`hsl(${Math.random()*360},100%,60%)`;
+  for(let i=0;i<80;i++){
+    particles.push({
+      x,y,
+      a:Math.random()*Math.PI*2,
+      s:Math.random()*6+2,
+      l:100,
+      c:col
+    });
+  }
+}
+
+function animate(){
+  ctx.fillStyle="rgba(0,0,0,.25)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  particles.forEach((p,i)=>{
+    p.x+=Math.cos(p.a)*p.s;
+    p.y+=Math.sin(p.a)*p.s;
+    p.l--;
+    ctx.fillStyle=p.c;
+    ctx.fillRect(p.x,p.y,3,3);
+    if(p.l<=0) particles.splice(i,1);
+  });
+  requestAnimationFrame(animate);
+}
+
+function startFireworks(){
+  setInterval(blast,800);
+  animate();
+}
+</script>
+
+</body>
+</html>
